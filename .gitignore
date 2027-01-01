@@ -1,9 +1,10 @@
-.gradle/
-build/
-runs/
+**/.gradle/
+**/build/
+**/runs/
 *.class
 *.jar
 autohost-daemon
 autohost-daemon.exe
 autohost-daemon-linux-*
 dist/
+.vscode/
