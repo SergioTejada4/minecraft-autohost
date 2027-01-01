@@ -31,8 +31,8 @@ $env:GOARM = '7'
 $env:CGO_ENABLED = '0'
 go build -trimpath -ldflags '-s -w' -o autohost-daemon-linux-armv7 ./daemon
 Remove-Item Env:GOOS, Env:GOARCH, Env:GOARM, Env:CGO_ENABLED
-scp .\autohost-daemon-linux-armv7 ser@192.168.0.50:/tmp/autohost-daemon
-scp .\deploy\autohost.service ser@192.168.0.50:/tmp/autohost.service
+scp .\autohost-daemon-linux-armv7 USER@PI_IP_ADDRESS:/tmp/autohost-daemon
+scp .\deploy\autohost.service USER@PI_IP_ADDRESS:/tmp/autohost.service
 ```
 
 If a tool does not support a workspace on a UNC path, clone or copy the repository to a local Windows path before building.
@@ -78,7 +78,7 @@ $env:GOARM = '7'
 $env:CGO_ENABLED = '0'
 go build -trimpath -ldflags '-s -w' -o autohost-daemon-linux-armv7 ./daemon
 Remove-Item Env:GOOS, Env:GOARCH, Env:GOARM, Env:CGO_ENABLED
-scp .\autohost-daemon-linux-armv7 ser@192.168.0.50:/tmp/autohost-daemon.new
+scp .\autohost-daemon-linux-armv7 USER@PI_IP_ADDRESS:/tmp/autohost-daemon.new
 ```
 
 Connect to the Pi over SSH and replace the executable. Keep a copy of the previous binary so you can roll back:
@@ -105,7 +105,7 @@ sudo systemctl status autohost --no-pager
 If `deploy/autohost.service` also changed, copy the unit from PowerShell:
 
 ```powershell
-scp .\deploy\autohost.service ser@192.168.0.50:/tmp/autohost.service
+scp .\deploy\autohost.service USER@PI_IP_ADDRESS:/tmp/autohost.service
 ```
 
 Then install it on the Pi and reload systemd:
@@ -116,7 +116,7 @@ sudo systemctl daemon-reload
 sudo systemctl restart autohost
 ```
 
-To update the mod, close Minecraft, run `gradle build` in the project, and replace `autohost-client-0.1.0.jar` in the `mods` folder of every player's instance with the new JAR. Do not delete `saves/AutoHost`; the host's local world syncs with the Pi when it connects. Existing settings are preserved; the new admin list starts empty and can be filled in from the panel.
+To update the mod, close Minecraft, run `gradle build` in `mods/neoforge-1.21.1`, and replace `autohost-client-0.1.0.jar` in the `mods` folder of every player's instance with the new JAR. Do not delete `saves/AutoHost`; the host's local world syncs with the Pi when it connects. Existing settings are preserved; the new admin list starts empty and can be filled in from the panel.
 
 ## Router Configuration
 
@@ -127,10 +127,11 @@ For LAN-only play, do not change the router. For Internet access, reserve the Pi
 On every player's PC, install Java 21 and NeoForge for Minecraft 1.21.1. From the project root, run:
 
 ```powershell
+cd mods\neoforge-1.21.1
 gradle build
 ```
 
-Copy `build/libs/autohost-client-0.1.0.jar` into the `mods` folder of each instance and launch Minecraft. In Multiplayer, add `PI_IP_ADDRESS:25565` as a normal server. You do not need to edit configuration files or open a LAN world manually.
+Copy `mods/neoforge-1.21.1/build/libs/autohost-client-0.1.0.jar` into the `mods` folder of each instance and launch Minecraft. In Multiplayer, add `PI_IP_ADDRESS:25565` as a normal server. You do not need to edit configuration files or open a LAN world manually.
 
 The panel is available without login at `http://PI_IP_ADDRESS:8080`. From there, you can edit the MOTD and whitelist, manage world admins, upload a PNG/JPEG icon (resized to 64×64), view the host and players, download a ZIP, or restore a snapshot.
 
@@ -176,7 +177,7 @@ cd /path/to/this/project
 git init -b main
 git add .
 git commit -m "Initial AutoHost release"
-git remote add origin git@github.com:sergiotejada4/minecraft-autohost.git
+git remote add origin git@github.com:SergioTejada4/minecraft-autohost.git
 git push -u origin main
 ```
 
@@ -207,4 +208,4 @@ go build -o autohost-daemon ./daemon
 
 ```
 
-The client JAR is generated at `build/libs/autohost-client-0.1.0.jar`. The first Gradle build may take several minutes while Minecraft sources and mappings are prepared.
+The client JAR is generated at `mods/neoforge-1.21.1/build/libs/autohost-client-0.1.0.jar`. The first Gradle build may take several minutes while Minecraft sources and mappings are prepared.
